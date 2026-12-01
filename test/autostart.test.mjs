@@ -86,7 +86,9 @@ test('autostart installs and uninstalls cleanly on darwin in isolated home', () 
     const launchText = readFileSync(launchBin, 'utf8');
     assert.match(launchText, /--remote-debugging-port=9333/);
     assert.match(launchText, /--remote-allow-origins=\*/);
-    assert.ok((statSync(launchBin).mode & 0o111) !== 0, 'launch script should be executable');
+    if (process.platform !== 'win32') {
+      assert.ok((statSync(launchBin).mode & 0o111) !== 0, 'launch script should be executable');
+    }
     assert.equal(existsSync(join(res.launcherPath, 'Contents', 'Info.plist')), true);
 
     const st = getAutostartStatus({ homeDir: home, platform: 'darwin' });
