@@ -1,0 +1,50 @@
+{
+  "name": "claudify-antigravity",
+  "version": "1.0.0",
+  "description": "Zero-tampering runtime CDP theme bringing Claude Desktop's warm editorial design, live quota popover, Clawd mascot, and token dashboard to Google Antigravity Desktop.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dang Zitou",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dangzitou/claudify-antigravity.git"
+  },
+  "homepage": "https://github.com/dangzitou/claudify-antigravity#readme",
+  "bugs": {
+    "url": "https://github.com/dangzitou/claudify-antigravity/issues"
+  },
+  "main": "./src/daemon/cdp-client.mjs",
+  "bin": {
+    "claudify-antigravity": "./src/cli/index.mjs",
+    "ag-claude-theme": "./src/cli/index.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "setup": "node src/cli/index.mjs install",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node src/cli/index.mjs verify",
+    "verify:cdp": "node scripts/verify-cdp.mjs",
+    "daemon": "node src/cli/index.mjs daemon"
+  },
+  "keywords": [
+    "antigravity",
+    "claude",
+    "claude-desktop",
+    "theme",
+    "cdp",
+    "electron",
+    "token-analytics",
+    "pixel-mascot"
+  ],
+  "files": [
+    "dist/",
+    "src/",
+    "scripts/",
+    "LICENSE",
+    "README.md",
+    "README.zh-CN.md"
+  ]
+}

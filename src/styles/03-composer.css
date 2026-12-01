@@ -1,0 +1,143 @@
+/* ==========================================================================
+ * 03-composer.css — Composer, Send Button, User Bubble & Popover Menus
+ * Matches Antigravity's .surface-composer / .surface-composer-card and
+ * .agy-user-bubble-frame / .agy-user-bubble while keeping 14px/12px radii.
+ * ========================================================================== */
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body[data-agy-theme] {
+  --nux-composer-radius: 20px !important;
+  --nux-composer-frame-radius: 20px !important;
+  --nux-focus-ring: var(--cds-accent) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body[data-agy-theme] .surface-composer {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 20px !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-composer,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer > .surface-composer-card,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body[data-agy-theme] .surface-composer > .surface-composer-card,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="composer"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="chat-input-container"] {
+  background-color: var(--cds-bg-surface) !important;
+  color: var(--cds-text-primary) !important;
+  border: 1px solid var(--cds-border-default) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--cds-shadow-card) !important;
+  transition: border-color 120ms cubic-bezier(0.165, 0.84, 0.44, 1),
+              box-shadow 120ms cubic-bezier(0.165, 0.84, 0.44, 1),
+              background-color 120ms cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card {
+  padding: 10px 12px 8px 14px !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-composer:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="composer"]:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="chat-input-container"]:hover {
+  border-color: var(--cds-border-strong) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-composer:focus-within,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer:focus-within > .surface-composer-card,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card:focus-within,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="composer"]:focus-within,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="chat-input-container"]:focus-within {
+  border-color: var(--cds-border-strong) !important;
+  box-shadow: var(--cds-shadow-card) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-composer textarea,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="composer"] textarea,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="chat-input-container"] textarea {
+  background: transparent;
+  color: var(--cds-text-primary);
+  border: 0;
+  outline: none;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-send-button,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="send-button"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="input-send-button"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card button[aria-label*="Send"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card button[aria-label*="发送"] {
+  background-color: var(--cds-accent) !important;
+  color: var(--cds-text-on-accent) !important;
+  border-radius: 8px !important;
+  border: none !important;
+  transition: background-color 120ms cubic-bezier(0.165, 0.84, 0.44, 1),
+              transform 120ms cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-send-button:hover:not(:disabled),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="send-button"]:hover:not(:disabled),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="input-send-button"]:hover:not(:disabled),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card button[aria-label*="Send"]:hover:not(:disabled),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card button[aria-label*="发送"]:hover:not(:disabled) {
+  background-color: var(--cds-accent-hover) !important;
+}
+
+/* Strip Antigravity's native frame & 4-layer heavy box-shadow on user bubbles */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-user-bubble-frame {
+  background: transparent !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-user-bubble,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="user-message-bubble"] {
+  background-color: var(--cds-bg-user-bubble) !important;
+  color: var(--cds-text-primary) !important;
+  border: 1px solid var(--cds-user-bubble-border, transparent) !important;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
+  line-height: 1.55;
+  box-shadow: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [role="menu"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [role="listbox"] {
+  background-color: var(--cds-bg-surface) !important;
+  color: var(--cds-text-primary);
+  border: 1px solid var(--cds-border-default) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--cds-shadow-popover) !important;
+}
+
+/* Tone down voice pill & cancel square into Claude's calm restrained palette */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="voice-live-pill"] {
+  background-color: var(--cds-bg-hover) !important;
+  color: var(--cds-text-secondary) !important;
+  border: 1px solid var(--cds-border-subtle) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="voice-live-pill"]:hover {
+  background-color: var(--cds-border-default) !important;
+  color: var(--cds-text-primary) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="input-cancel-button"] {
+  background-color: var(--cds-accent-soft) !important;
+  border: 1px solid rgba(217, 119, 87, 0.35) !important;
+  border-radius: 8px !important;
+  color: var(--cds-accent) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="input-cancel-button"] div {
+  background-color: var(--cds-accent) !important;
+  border-radius: 2px !important;
+}
+
+/* Reserve clean bottom slot inside main canvas below composer for the metrics pill */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-input-box"] {
+  padding-bottom: 12px !important;
+}

@@ -1,0 +1,49 @@
+/* ==========================================================================
+ * 06-clawd.css — Clawd Pixel Crab Mascot (52x36 logical * 2px = 104x72px)
+ * Hit-box geometry and pointer isolation aligned to Nwflower/dsh-claude-style (MIT License).
+ * Outer 104x72 box stays pointer-events: none; only the 48x32 crab body accepts pointer input.
+ * ========================================================================== */
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) #ag-clawd-mascot {
+  position: fixed;
+  z-index: 25;
+  width: 104px;
+  height: 72px;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 140ms ease;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) #ag-clawd-mascot .ag-clawd-hit {
+  position: absolute;
+  left: 48px;
+  top: 40px;
+  width: 48px;
+  height: 32px;
+  pointer-events: auto;
+  cursor: default;
+  touch-action: none;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) #ag-clawd-mascot.ag-clawd-dragging .ag-clawd-hit {
+  cursor: grabbing;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) #ag-clawd-mascot.ag-clawd-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) #ag-clawd-mascot.ag-clawd-hidden .ag-clawd-hit {
+  pointer-events: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) #ag-clawd-mascot canvas {
+  display: block;
+  width: 104px;
+  height: 72px;
+  pointer-events: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}

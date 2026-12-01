@@ -1,0 +1,468 @@
+/* ==========================================================================
+ * 04-loaders.css — Sidebar Breathing Dot, Claude Spark Shimmer & Thinking Rows
+ * Calibrated against local Claude Desktop (@ant/cds V2) ion-dist.asar.
+ * Note: Zero wildcard (*) selectors used; explicit child tags keep CSS clean.
+ * Neutralizes Antigravity's 300% .shimmer-text-mask reverse-translate so
+ * leading text is never clipped or overlapped by the 18x14 dot slot.
+ * Four-lane dot loader geometry, keyframes, and CCW polar swirl hand-over
+ * adapted from Nwflower/dsh-claude-style (MIT License).
+ * ========================================================================== */
+
+@keyframes ag-sidebar-breathe {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ag-cds-shimmer-shine {
+  0%, 15% {
+    background-position: 83.333% 0;
+    animation-timing-function: cubic-bezier(0.714, 0.121, 0.211, 0.888);
+  }
+  85%, 100% {
+    background-position: 16.667% 0;
+  }
+}
+
+/* Sidebar running session indicator: hide native 4-dot grid, render 6px warm-gray breathing dot */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="status-loading-spinner"] {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 12px !important;
+  min-height: 12px !important;
+  background: transparent !important;
+  animation: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="status-loading-spinner"] svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="status-loading-spinner"] div,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="status-loading-spinner"] span,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="status-loading-spinner"] i,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="status-loading-spinner"] img {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="status-loading-spinner"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #898781;
+  display: block;
+  animation: ag-sidebar-breathe 1200ms ease-in-out infinite;
+}
+
+/* Active conversation thinking/working shimmer line: 18x14 dot slot + 26px padding + 3s cds-shimmer-text-shine */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] {
+  position: relative !important;
+  padding-left: 26px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-family: var(--ag-font-ui) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
+  color: var(--cds-shimmer-ink) !important;
+  background-image: linear-gradient(
+    120deg,
+    var(--cds-shimmer-ink) 37.5%,
+    var(--cds-shimmer-peak) 50%,
+    var(--cds-shimmer-ink) 62.5%
+  ) !important;
+  background-size: 400% 100% !important;
+  background-repeat: no-repeat !important;
+  background-position: 83.333% 0 !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  animation: ag-cds-shimmer-shine 3000ms linear infinite !important;
+}
+
+/* Neutralize Antigravity's native 300% reverse-translate wrappers so first char is never clipped */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] > .shimmer-text-mask,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] > .shimmer-text-mask > .shimmer-text-content {
+  display: contents !important;
+  width: auto !important;
+  max-width: none !important;
+  animation: none !important;
+  transform: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] span,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] div {
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+  background: transparent !important;
+}
+
+/* Fixed 18x14 overlay slot managed by wait-loader.js */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-ag-wait-overlay="1"] {
+  position: fixed;
+  width: 18px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 24;
+  overflow: visible;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-ag-wait-overlay="1"]:not([data-ag-wait-gen]) {
+  display: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane {
+  position: absolute;
+  inset: 0;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-resting {
+  display: none;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-dot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--cds-clay, #D97757);
+  transform-origin: 50% 50%;
+  opacity: 0;
+  will-change: translate, scale, opacity;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-active .ag-wait-dot,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-leaving .ag-wait-dot {
+  opacity: 1;
+}
+
+/* Lane 1: bounce (1200ms, 3 pure round dots, 8px vertical wave, zero squash/opacity flicker) */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-bounce .ag-wait-dot {
+  bottom: 1px;
+  left: 1px;
+  animation: ag-wait-dot-bounce 1200ms cubic-bezier(0.45, 0, 0.55, 1) infinite var(--ag-wait-play-state, running);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-bounce .ag-wait-dot:nth-child(1) {
+  animation-delay: -1200ms;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-bounce .ag-wait-dot:nth-child(2) {
+  left: 7px;
+  animation-delay: -1000ms;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-bounce .ag-wait-dot:nth-child(3) {
+  left: 13px;
+  animation-delay: -800ms;
+}
+
+@keyframes ag-wait-dot-bounce {
+  0%, 100% {
+    translate: 0 -8px;
+  }
+  50% {
+    translate: 0 0;
+  }
+}
+
+/* Lane 2: line (1250ms, 3 dots walking 120-deg axes meeting in center with scale 0.55 midpoint) */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-line .ag-wait-dot {
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  margin: -2px 0 0 -2px;
+  animation: ag-wait-dot-line 1250ms cubic-bezier(0.37, 0, 0.63, 1) infinite var(--ag-wait-play-state, running);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-line .ag-wait-dot:nth-child(1) {
+  --ag-line-sx: 0px;
+  --ag-line-sy: 6.8px;
+  --ag-line-ex: 0px;
+  --ag-line-ey: -6.8px;
+  animation-delay: -312.5ms;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-line .ag-wait-dot:nth-child(2) {
+  --ag-line-sx: 5.89px;
+  --ag-line-sy: 3.4px;
+  --ag-line-ex: -5.89px;
+  --ag-line-ey: -3.4px;
+  animation-delay: -729.17ms;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-line .ag-wait-dot:nth-child(3) {
+  --ag-line-sx: 5.89px;
+  --ag-line-sy: -3.4px;
+  --ag-line-ex: -5.89px;
+  --ag-line-ey: 3.4px;
+  animation-delay: -1145.83ms;
+}
+
+@keyframes ag-wait-dot-line {
+  0%, 100% {
+    translate: var(--ag-line-sx) var(--ag-line-sy);
+    scale: 1;
+  }
+  25%, 75% {
+    scale: 0.55;
+  }
+  50% {
+    translate: var(--ag-line-ex) var(--ag-line-ey);
+    scale: 1;
+  }
+}
+
+/* Lane 3: orbit (2400ms, 4 dots swapping diagonally across 9.5x11.6px rect, alternating pairs) */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-orbit .ag-wait-dot {
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  margin: -2px 0 0 -2px;
+  animation: ag-wait-dot-orbit-1 2400ms linear infinite var(--ag-wait-play-state, running);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-orbit .ag-wait-dot:nth-child(2) {
+  animation-name: ag-wait-dot-orbit-2;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-orbit .ag-wait-dot:nth-child(3) {
+  animation-name: ag-wait-dot-orbit-4;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-orbit .ag-wait-dot:nth-child(4) {
+  animation-name: ag-wait-dot-orbit-3;
+}
+
+@keyframes ag-wait-dot-orbit-1 {
+  0% { translate: -4.75px -5.8px; }
+  0.46% { translate: -4.57px -3.54px; }
+  0.97% { translate: -4.03px -1.36px; }
+  1.55% { translate: -3.15px 0.64px; }
+  2.26% { translate: -1.97px 2.4px; }
+  3.21% { translate: -0.53px 3.85px; }
+  4.6% { translate: 1.11px 4.92px; }
+  7.09% { translate: 2.9px 5.58px; }
+  16.67%, 25%, 50% { translate: 4.75px 5.8px; }
+  50.46% { translate: 4.57px 3.54px; }
+  50.97% { translate: 4.03px 1.36px; }
+  51.55% { translate: 3.15px -0.64px; }
+  52.26% { translate: 1.97px -2.4px; }
+  53.21% { translate: 0.53px -3.85px; }
+  54.6% { translate: -1.11px -4.92px; }
+  57.09% { translate: -2.9px -5.58px; }
+  66.67%, 75%, 100% { translate: -4.75px -5.8px; }
+}
+
+@keyframes ag-wait-dot-orbit-2 {
+  0%, 25% { translate: 4.75px -5.8px; }
+  25.46% { translate: 4.57px -3.54px; }
+  25.97% { translate: 4.03px -1.36px; }
+  26.55% { translate: 3.15px 0.64px; }
+  27.26% { translate: 1.97px 2.4px; }
+  28.21% { translate: 0.53px 3.85px; }
+  29.6% { translate: -1.11px 4.92px; }
+  32.09% { translate: -2.9px 5.58px; }
+  41.67%, 50%, 75% { translate: -4.75px 5.8px; }
+  75.46% { translate: -4.57px 3.54px; }
+  75.97% { translate: -4.03px 1.36px; }
+  76.55% { translate: -3.15px -0.64px; }
+  77.26% { translate: -1.97px -2.4px; }
+  78.21% { translate: -0.53px -3.85px; }
+  79.6% { translate: 1.11px -4.92px; }
+  82.09% { translate: 2.9px -5.58px; }
+  91.67%, 100% { translate: 4.75px -5.8px; }
+}
+
+@keyframes ag-wait-dot-orbit-4 {
+  0% { translate: 4.75px 5.8px; }
+  0.46% { translate: 4.57px 3.54px; }
+  0.97% { translate: 4.03px 1.36px; }
+  1.55% { translate: 3.15px -0.64px; }
+  2.26% { translate: 1.97px -2.4px; }
+  3.21% { translate: 0.53px -3.85px; }
+  4.6% { translate: -1.11px -4.92px; }
+  7.09% { translate: -2.9px -5.58px; }
+  16.67%, 25%, 50% { translate: -4.75px -5.8px; }
+  50.46% { translate: -4.57px -3.54px; }
+  50.97% { translate: -4.03px -1.36px; }
+  51.55% { translate: -3.15px 0.64px; }
+  52.26% { translate: -1.97px 2.4px; }
+  53.21% { translate: -0.53px 3.85px; }
+  54.6% { translate: 1.11px 4.92px; }
+  57.09% { translate: 2.9px 5.58px; }
+  66.67%, 75%, 100% { translate: 4.75px 5.8px; }
+}
+
+@keyframes ag-wait-dot-orbit-3 {
+  0%, 25% { translate: -4.75px 5.8px; }
+  25.46% { translate: -4.57px 3.54px; }
+  25.97% { translate: -4.03px 1.36px; }
+  26.55% { translate: -3.15px -0.64px; }
+  27.26% { translate: -1.97px -2.4px; }
+  28.21% { translate: -0.53px -3.85px; }
+  29.6% { translate: 1.11px -4.92px; }
+  32.09% { translate: 2.9px -5.58px; }
+  41.67%, 50%, 75% { translate: 4.75px -5.8px; }
+  75.46% { translate: 4.57px -3.54px; }
+  75.97% { translate: 4.03px -1.36px; }
+  76.55% { translate: 3.15px 0.64px; }
+  77.26% { translate: 1.97px 2.4px; }
+  78.21% { translate: 0.53px 3.85px; }
+  79.6% { translate: -1.11px 4.92px; }
+  82.09% { translate: -2.9px 5.58px; }
+  91.67%, 100% { translate: -4.75px 5.8px; }
+}
+
+/* Lane 4: cross (1200ms, 3 dots reciprocating in phase along chirally offset 1.6px 120-deg axes) */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-cross .ag-wait-dot {
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  margin: -2px 0 0 -2px;
+  --ag-cross-sx: -5.8px;
+  --ag-cross-sy: -1.6px;
+  --ag-cross-ex: 5.8px;
+  --ag-cross-ey: -1.6px;
+  animation: ag-wait-dot-cross 1200ms cubic-bezier(0.37, 0, 0.63, 1) infinite var(--ag-wait-play-state, running);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-cross .ag-wait-dot:nth-child(2) {
+  --ag-cross-sx: 4.29px;
+  --ag-cross-sy: -4.22px;
+  --ag-cross-ex: -1.51px;
+  --ag-cross-ey: 5.82px;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-cross .ag-wait-dot:nth-child(3) {
+  --ag-cross-sx: 1.51px;
+  --ag-cross-sy: 5.82px;
+  --ag-cross-ex: -4.29px;
+  --ag-cross-ey: -4.22px;
+}
+
+@keyframes ag-wait-dot-cross {
+  0%, 100% {
+    translate: var(--ag-cross-sx) var(--ag-cross-sy);
+  }
+  50% {
+    translate: var(--ag-cross-ex) var(--ag-cross-ey);
+  }
+}
+
+/* Claude-aligned collapsible thinking / worked-for / tool-group rows */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="subagent-group-collapsible"] {
+  background-color: transparent !important;
+  border-radius: 6px !important;
+  padding: 4px 0 !important;
+  min-height: 28px !important;
+  gap: 6px !important;
+  font-family: var(--ag-font-ui) !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  color: var(--cds-text-muted) !important;
+  transition: color 150ms ease !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"]:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"]:focus-visible,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"]:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"]:focus-visible,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="subagent-group-collapsible"]:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="subagent-group-collapsible"]:focus-visible {
+  background-color: transparent !important;
+  color: var(--cds-text-secondary) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"] > span:not(.animate-shimmer-text),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"] > span:not(.animate-shimmer-text),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="subagent-group-collapsible"] > span:not(.animate-shimmer-text) {
+  color: inherit !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"] > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"] > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="subagent-group-collapsible"] > svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: var(--cds-text-muted) !important;
+  opacity: 0 !important;
+  transition:
+    opacity 200ms ease,
+    transform 200ms cubic-bezier(0.19, 1, 0.22, 1),
+    color 150ms ease !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"]:hover > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"]:focus-visible > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"][aria-expanded="true"] > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"]:hover > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"]:focus-visible > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"][aria-expanded="true"] > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="subagent-group-collapsible"]:hover > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="subagent-group-collapsible"]:focus-visible > svg,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="subagent-group-collapsible"][aria-expanded="true"] > svg {
+  opacity: 0.85 !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-elapsed"] {
+  font-size: 13px !important;
+  color: var(--cds-text-muted) !important;
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Expanded timeline hairline rail scoped strictly to visible expanded headers */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="worked-for-collapsible"][aria-expanded="true"]:not(.hidden) + div [data-step-rows="true"] {
+  border-left: 1px solid var(--cds-border-default) !important;
+  margin-left: 9px !important;
+  padding-left: 14px !important;
+  margin-top: 2px !important;
+  margin-bottom: 4px !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="tool-group-collapsible"][aria-expanded="true"]:not(.hidden) + div {
+  border-left: 1px solid var(--cds-border-default) !important;
+  margin-left: 9px !important;
+  padding-left: 14px !important;
+}
+
+/* Freeze animations when host window is hidden or user prefers reduced motion */
+html[data-ag-window-hidden="1"] [data-ag-wait-overlay="1"] {
+  --ag-wait-play-state: paused;
+}
+
+html[data-ag-window-hidden="1"] [data-testid="status-loading-spinner"]::after,
+html[data-ag-window-hidden="1"] .animate-shimmer-text[data-ag-wait-target="1"] {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-ag-disabled]):not([data-ag-preset="native"]) .ag-wait-lane.is-bounce .ag-wait-dot {
+    animation: none !important;
+    translate: 0 -4px;
+  }
+  html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="status-loading-spinner"]::after,
+  html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] {
+    animation: none !important;
+    background-image: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: var(--cds-shimmer-ink) !important;
+  }
+}

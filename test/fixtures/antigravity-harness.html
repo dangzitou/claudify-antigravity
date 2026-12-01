@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Antigravity Desktop DOM Harness</title>
+  <style>
+    /* Deliberate native Antigravity baseline styles that our theme must override cleanly */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Google Sans Flex", system-ui, sans-serif;
+      background: #ffffff;
+      color: #202124;
+    }
+    .agy-app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+    .agy-sidebar {
+      width: 240px;
+      flex: 0 0 240px;
+      padding: 12px;
+      border-right: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .agy-sidebar-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .agy-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-width: 0;
+    }
+    .agy-home-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0 24px;
+      overflow-y: auto;
+      min-height: 0;
+      gap: 24px;
+    }
+    .flex-col {
+      flex-direction: column;
+    }
+    .agy-home-spacer {
+      height: 120px;
+    }
+    .agy-chat-stage {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 48px;
+      overflow-y: auto;
+    }
+    body[data-view="chat"] .agy-home-stage {
+      display: none;
+    }
+    body[data-view="chat"] .agy-chat-stage {
+      display: flex;
+    }
+    /* Native heavy 4-layer user bubble shadow (Pitfall #9) */
+    .agy-user-bubble {
+      align-self: flex-end;
+      max-width: 72%;
+      padding: 10px 14px;
+      background: #eef2ff;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.16),
+        0 4px 10px rgba(0, 0, 0, 0.14),
+        0 8px 20px rgba(0, 0, 0, 0.12),
+        0 14px 28px rgba(0, 0, 0, 0.10);
+    }
+    /* Nested pre > .md-code-surface (Pitfall #8) */
+    .agy-markdown pre {
+      border: 2px solid #888888;
+      padding: 8px;
+      background: #f0f0f0;
+    }
+    .md-code-surface {
+      border: 1px solid #cccccc;
+      padding: 10px 12px;
+      font-family: monospace;
+    }
+    .agy-composer-wrap {
+      padding: 12px 48px 8px;
+      margin-top: auto;
+    }
+    .agy-composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      min-height: 48px;
+    }
+    .agy-composer textarea {
+      flex: 1;
+      resize: none;
+      min-height: 24px;
+      font-size: 14px;
+    }
+    .agy-send-button {
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .agy-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 16px 8px;
+      font-size: 12px;
+    }
+    /* Native monospace tooltip that our CSS must override to UI Sans + alignment */
+    #ag-live-metrics-tooltip {
+      position: fixed;
+      left: 16px;
+      bottom: 42px;
+      display: block;
+      font-family: monospace;
+      border-radius: 4px;
+      padding: 6px;
+      z-index: 30;
+    }
+    #ag-live-metrics-tooltip .ag-metrics-row-split {
+      margin-top: 8px;
+      align-items: flex-start;
+    }
+    /* Hidden permanent modal in DOM (Pitfall #6) */
+    #hidden-permanent-modal {
+      display: none;
+    }
+    /* Toggleable visible modal */
+    #toggle-visible-modal {
+      display: none;
+      position: fixed;
+      inset: 80px 200px;
+      background: #ffffff;
+      border: 1px solid #ccc;
+      z-index: 100;
+      padding: 20px;
+    }
+    #toggle-visible-modal.is-open {
+      display: block;
+    }
+  </style>
+</head>
+<body data-view="home">
+  <div class="agy-app-shell">
+    <aside class="agy-sidebar" aria-label="Conversations">
+      <a data-testid="new-conversation-button"><span><svg width="14" height="14"><path d="M7 2v10M2 7h10"/></svg></span><span>New Conversation</span></a>
+      <div class="agy-sidebar-item is-selected" data-testid="session-item" aria-selected="true">
+        <span>Active Session</span>
+        <span data-testid="status-loading-spinner">
+          <svg width="12" height="12"><circle cx="3" cy="3" r="1.5" /><circle cx="9" cy="3" r="1.5" /><circle cx="3" cy="9" r="1.5" /><circle cx="9" cy="9" r="1.5" /></svg>
+        </span>
+      </div>
+      <div class="agy-sidebar-item" data-testid="feed-card-now-doing">
+        <span class="animate-shimmer-text">Now doing excluded</span>
+      </div>
+      <div class="agy-sidebar-item" data-testid="idle-status-text">
+        <span class="animate-shimmer-text">Idle excluded</span>
+      </div>
+    </aside>
+
+    <main class="agy-main" data-testid="app-canvas">
+      <section class="agy-home-stage">
+        <div class="agy-home-spacer" aria-hidden="true"></div>
+        <div data-testid="home-greeting" class="flex-col">
+          <svg data-testid="antigravity-logo" width="24" height="24" viewBox="0 0 24 24"><path d="M12 2L22 20H2Z" /></svg>
+          <span class="home-greeting-title" style="margin-top:24px">下午好，今天一起构建什么？</span>
+        </div>
+        <div class="agy-home-suggestions" style="margin-top:auto">
+          <div data-testid="suggested-actions-section">Build an app with Antigravity</div>
+        </div>
+      </section>
+
+      <section class="agy-chat-stage">
+        <div class="agy-user-bubble">请帮我把 Antigravity 桌面端主题对齐到 Claude Desktop V2。</div>
+        <div class="agy-markdown">
+          <h2>实现摘要</h2>
+          <p>正文使用 <strong>Anthropic Serif</strong> 与光学字重补偿。</p>
+          <blockquote><p>纯运行时 CDP 热注入，零篡改客户端本体。</p></blockquote>
+          <pre><div class="md-code-surface"><code>const mode = 'claude-warm';</code></div></pre>
+          <table>
+            <thead><tr><th>Token</th><th>Value</th></tr></thead>
+            <tbody><tr><td>Canvas</td><td>#151515</td></tr></tbody>
+          </table>
+          <div class="animate-shimmer-text" id="active-shimmer">
+            <span class="shimmer-text-mask" style="display:block;width:300%;transform:translateX(-66.6667%)"><span class="shimmer-text-content" style="display:inline-block;transform:translateX(200%)">Checking repository and thinking...</span></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <svg width="14" height="14"><circle cx="7" cy="7" r="5" /></svg>
+            <span class="animate-shimmer-text" id="icon-sibling-shimmer">Icon sibling excluded</span>
+          </div>
+          <div data-testid="voice-transcript-summary-pending">
+            <span class="animate-shimmer-text">Voice pending excluded</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="agy-composer-wrap">
+        <div class="agy-composer" data-testid="composer">
+          <textarea placeholder="Reply to Claude..."></textarea>
+          <button type="button" class="agy-send-button" data-testid="send-button">Send</button>
+        </div>
+      </div>
+
+      <footer class="agy-status-bar" data-testid="status-bar">
+        <button type="button" class="ag-live-metrics-pill">Claude · 12.4%</button>
+        <span class="agy-file-pill" data-testid="file-pill">src/runtime/index.js</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="ag-live-metrics-tooltip">
+    <div class="ag-metrics-row">
+      <span class="ag-metrics-label">Context</span>
+      <span class="ag-metrics-val">24.8K / 200K</span>
+    </div>
+    <div class="ag-metrics-row">
+      <span class="ag-metrics-label">Think / Resp</span>
+      <span class="ag-metrics-val">4.2K / 1.8K</span>
+    </div>
+    <div class="ag-metrics-bar">
+      <div class="ag-metrics-bar-think" style="width:70%"></div>
+      <div class="ag-metrics-bar-resp" style="width:30%"></div>
+    </div>
+    <div class="ag-metrics-row-split">
+      <span class="ag-metrics-label">Cache Hit</span>
+      <span class="ag-metrics-pair">
+        <span class="ag-cache-badge" data-tier="high">86.4%</span>
+        <span class="ag-metrics-sublabel">Avg Cache</span>
+        <span class="ag-metrics-val">79.2%</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- Permanently mounted hidden modal (Pitfall #6) -->
+  <div id="hidden-permanent-modal" role="dialog" aria-modal="true">Hidden dialog</div>
+  <!-- Toggleable visible modal -->
+  <div id="toggle-visible-modal" role="dialog" aria-modal="true">Visible dialog</div>
+
+  <script>
+    window.__externalCalls = [];
+    window.__ag_on_token_analytics = function (reqId, payload) {
+      window.__externalCalls.push({ reqId: reqId, payload: payload });
+    };
+  </script>
+</body>
+</html>

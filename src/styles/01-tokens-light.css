@@ -1,0 +1,311 @@
+/* ==========================================================================
+ * 01-tokens-light.css — Claude Desktop V2 (@ant/cds .cds-root) Light Palette
+ * Calibrated against local Claude.app .cds-root light tokens:
+ * gray-0=#FFFFFF, gray-10=#FCFCFB, gray-20=#F9F9F7, gray-30=#F6F6F4, gray-40=#F3F3F0
+ * ========================================================================== */
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) {
+  --cds-bg-canvas: #FCFCFB;
+  --cds-bg-sidebar: #F9F9F7;
+  --cds-bg-well: #F3F3F0;
+  --cds-bg-surface: #FFFFFF;
+  --cds-bg-code: #F6F6F4;
+  --cds-bg-home-card: #FFFFFF;
+  --cds-bg-user-bubble: #F0EFEC;
+  --cds-user-bubble-border: transparent;
+  --cds-bg-selected: #EAE9E4;
+  --cds-bg-hover: rgba(31, 30, 29, 0.055);
+  --cds-meter-track: rgba(31, 30, 29, 0.08);
+  --cds-inline-code-bg: rgba(31, 30, 29, 0.055);
+  --cds-inline-code-border: rgba(31, 30, 29, 0.09);
+
+  --cds-border-subtle: rgba(31, 30, 29, 0.08);
+  --cds-border-default: rgba(31, 30, 29, 0.12);
+  --cds-border-strong: rgba(31, 30, 29, 0.20);
+
+  --cds-text-primary: #151515;
+  --cds-text-secondary: #52514E;
+  --cds-text-muted: #6D6B67;
+  --cds-text-on-accent: #FFFFFF;
+
+  --cds-accent: #C6613F;
+  --cds-accent-hover: #D97757;
+  --cds-accent-soft: rgba(217, 119, 87, 0.14);
+  --cds-clay: #D97757;
+  --cds-shimmer-ink: #52514E;
+  --cds-shimmer-peak: color-mix(in srgb, #52514E 30%, #FFFFFF);
+
+  --cds-link: #1B67B2;
+  --cds-blue: #2C7BD0;
+  --cds-fill-accent: #2A78D6;
+  --cds-fill-warning: #FBB315;
+  --cds-fill-danger: #DC3C3D;
+  --cds-alpha-1: rgba(11, 11, 11, 0.05);
+  --cds-alpha-2: rgba(11, 11, 11, 0.10);
+  --cds-chart-reference-tint: rgba(137, 135, 129, 0.15);
+  --cds-success: #005C08;
+  --cds-success-bg: rgba(45, 118, 22, 0.10);
+  --cds-warning: #A66A00;
+  --cds-warning-bg: rgba(166, 106, 0, 0.10);
+  --cds-error: #8A2424;
+  --cds-error-bg: rgba(181, 51, 51, 0.10);
+
+  --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+  --cds-shadow-card: 0 1px 2px rgba(20, 20, 19, 0.05), 0 4px 16px rgba(20, 20, 19, 0.04);
+
+  --cds-heatmap-0: #EAE9E4;
+  --cds-heatmap-1: #CFE0F7;
+  --cds-heatmap-2: #8FB8EE;
+  --cds-heatmap-3: #4E8CE0;
+  --cds-heatmap-4: #1B67B2;
+
+  /* Direct overrides of Antigravity's inline <html style="..."> variables */
+  --background: #FCFCFB !important;
+  --content: #FCFCFB !important;
+  --sidebar: #F9F9F7 !important;
+  --shell: #F9F9F7 !important;
+  --shell-canvas: #F9F9F7 !important;
+  --card: #FFFFFF !important;
+  --glass: #FFFFFF !important;
+  --onyx-frame: #FCFCFB !important;
+  --onyx-well: #F3F3F0 !important;
+  --onyx-raised: #FFFFFF !important;
+  --onyx-selected: #EAE9E4 !important;
+  --onyx-key: #FFFFFF !important;
+  --foreground: #151515 !important;
+  --secondary-foreground: #52514E !important;
+  --muted-foreground: #6D6B67 !important;
+  --placeholder: #6D6B67 !important;
+  --primary: #C6613F !important;
+  --primary-foreground: #FFFFFF !important;
+  --secondary: rgba(31, 30, 29, 0.06) !important;
+  --muted: rgba(31, 30, 29, 0.04) !important;
+  --sidebar-secondary: rgba(31, 30, 29, 0.07) !important;
+  --sidebar-muted: rgba(31, 30, 29, 0.04) !important;
+  --border: rgba(31, 30, 29, 0.09) !important;
+  --card-border: rgba(31, 30, 29, 0.12) !important;
+  --glass-border: rgba(31, 30, 29, 0.12) !important;
+  --glass-highlight: rgba(255, 255, 255, 0.65) !important;
+  --link: #1B67B2 !important;
+  --success: #005C08 !important;
+  --warning: #A66A00 !important;
+  --error: #8A2424 !important;
+  --home-glow: rgba(217, 119, 87, 0.08) !important;
+  --scrim: rgba(20, 20, 19, 0.24) !important;
+  --code-foreground: #52514E !important;
+  --editor-code-block-background: #F6F6F4 !important;
+  --editor-selection-background: rgba(198, 97, 63, 0.18) !important;
+  --editor-comment-selection-background: rgba(198, 97, 63, 0.11) !important;
+
+  color-scheme: light !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-app-shell,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="app-canvas"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="conversation-view"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-main-content-body] {
+  background-color: var(--cds-bg-canvas);
+  color: var(--cds-text-primary);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-inset-shell {
+  --shell-canvas: var(--cds-bg-sidebar) !important;
+  --card-edge: rgba(31, 30, 29, 0.09) !important;
+  background-color: var(--cds-bg-sidebar) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="sidebar"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="sidebar-split"] > :first-child,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="conversation-list-sidebar"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) aside[aria-label] {
+  background-color: var(--cds-bg-sidebar) !important;
+  border-color: var(--cds-border-subtle) !important;
+  color: var(--cds-text-secondary);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="pane-titlebar-toolbar"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-titlebar {
+  background-color: var(--cds-bg-canvas) !important;
+  border-color: var(--cds-border-subtle) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar-item[aria-selected="true"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar-item.is-selected,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="session-item"][aria-selected="true"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar-row[data-selected="true"] {
+  background-color: var(--cds-bg-selected) !important;
+  color: var(--cds-text-primary) !important;
+  box-shadow: none !important;
+  --row-bg: var(--cds-bg-selected) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="new-conversation-button"] {
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--cds-text-primary) !important;
+  border-radius: 8px !important;
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="new-conversation-button"]:hover {
+  background-color: var(--cds-bg-hover) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="new-conversation-button"][aria-current="page"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="new-conversation-button"][data-active="true"] {
+  background-color: var(--cds-bg-selected) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="new-conversation-button"] > span:first-child {
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  color: var(--cds-text-secondary) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="new-conversation-button"] > span:first-child svg {
+  width: 15px !important;
+  height: 15px !important;
+  stroke-width: 1.75 !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="new-conversation-button"]:hover > span:first-child {
+  color: var(--cds-text-primary) !important;
+}
+
+/* Seamless Claude Desktop full-bleed split pane (removes Antigravity's floating inset card frame) */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sheet[data-sheet-inset] [data-main-content-body] {
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sheet[data-sheet-inset] [data-main-content-body]::after {
+  box-shadow: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sheet[data-sheet-inset] div:has(> [data-main-content-body]) {
+  background-color: var(--cds-bg-canvas) !important;
+  border-left: 1px solid var(--cds-border-subtle) !important;
+}
+
+/* Quiet Antigravity's vertical turn-dot rail so the reading column stays serene like Claude */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="conversation-navigator"] {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="conversation-navigator"]:hover {
+  opacity: 0.85;
+}
+
+/* Compact Claude Desktop sidebar session rows */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="conversation-row-sidebar"] {
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 400 !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="conversation-row-sidebar"][aria-selected="true"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="conversation-row-sidebar"][data-active="true"] {
+  font-weight: 500 !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar-raised {
+  background-color: var(--cds-bg-surface) !important;
+  border: 1px solid var(--cds-border-default) !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.04) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-dialog,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [role="dialog"] {
+  border-color: var(--cds-border-default) !important;
+  box-shadow: var(--cds-shadow-popover) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-slot="toggle-group"] {
+  background-color: var(--cds-bg-well) !important;
+  border: 1px solid var(--cds-border-subtle) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-slot="toggle-group"] > button[data-pressed] {
+  background-color: var(--onyx-key) !important;
+  color: var(--cds-text-primary) !important;
+  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08), 0 0 0 0.5px rgba(31, 30, 29, 0.10) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="changed-files-card"] {
+  background-color: var(--cds-bg-code) !important;
+  border: 1px solid var(--cds-border-default) !important;
+  border-radius: 10px !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="changed-files-card"] > div {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content a,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown a,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose a,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] a,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] a {
+  color: var(--cds-link);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-main-content-body]::selection,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] p::selection,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown p::selection {
+  background-color: rgba(198, 97, 63, 0.20);
+}
+
+/* Claude Desktop 8px translucent pill scrollbars (no wildcard selectors) */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body::-webkit-scrollbar,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="autoscroll-viewport"]::-webkit-scrollbar,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-main-content-body]::-webkit-scrollbar,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar::-webkit-scrollbar,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) pre::-webkit-scrollbar,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .md-code-surface::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body::-webkit-scrollbar-track,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="autoscroll-viewport"]::-webkit-scrollbar-track,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-main-content-body]::-webkit-scrollbar-track,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar::-webkit-scrollbar-track,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) pre::-webkit-scrollbar-track,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .md-code-surface::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body::-webkit-scrollbar-thumb,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="autoscroll-viewport"]::-webkit-scrollbar-thumb,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-main-content-body]::-webkit-scrollbar-thumb,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar::-webkit-scrollbar-thumb,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) pre::-webkit-scrollbar-thumb,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .md-code-surface::-webkit-scrollbar-thumb {
+  background: var(--cds-border-default);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body::-webkit-scrollbar-thumb:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="autoscroll-viewport"]::-webkit-scrollbar-thumb:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-main-content-body]::-webkit-scrollbar-thumb:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-sidebar::-webkit-scrollbar-thumb:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) pre::-webkit-scrollbar-thumb:hover,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .md-code-surface::-webkit-scrollbar-thumb:hover {
+  background: var(--cds-border-strong);
+  background-clip: padding-box;
+}

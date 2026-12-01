@@ -1,0 +1,28 @@
+{
+  "name": "claudify-antigravity",
+  "version": "1.0.0",
+  "builtAt": "2026-12-01T17:36:58.402Z",
+  "cssBytes": 107989,
+  "jsBytes": 130081,
+  "cssSha256": "f9e70e92bbc8d8ecd417c009c7cf644fd58426d3330dc942a9ff9a9a346a3ef3",
+  "jsSha256": "a0a90fd722bb37d0e3027ef4ae715a8ce59c77e04345078c619bf0b894788d5e",
+  "styleModules": [
+    "00-fonts.css",
+    "01-tokens-light.css",
+    "02-tokens-dark.css",
+    "03-composer.css",
+    "04-loaders.css",
+    "05-markdown.css",
+    "06-clawd.css",
+    "07-home-dashboard.css",
+    "08-metrics-popover.css"
+  ],
+  "runtimeModules": [
+    "shared.js",
+    "clawd-mascot.js",
+    "wait-loader.js",
+    "home-dashboard.js",
+    "metrics-popover.js",
+    "index.js"
+  ]
+}

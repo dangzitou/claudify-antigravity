@@ -1,0 +1,81 @@
+/* ==========================================================================
+ * 05-markdown.css — Single-Border Code Blocks, Blockquotes & Tables
+ * Covers both standard .agy-markdown/.prose and live [data-testid="planner-response-text"].
+ * ========================================================================== */
+
+/* Pitfall #8: remove outer <pre> border/padding when wrapping .md-code-surface */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) pre:has(.md-code-surface) {
+  border: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .md-code-surface,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown pre:not(:has(.md-code-surface)),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content pre:not(:has(.md-code-surface)),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose pre:not(:has(.md-code-surface)),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] pre:not(:has(.md-code-surface)),
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] pre:not(:has(.md-code-surface)) {
+  background-color: var(--cds-bg-code) !important;
+  border: 0.5px solid var(--cds-border-default) !important;
+  border-radius: 10px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  box-shadow: none !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown :not(pre) > code,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content :not(pre) > code,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose :not(pre) > code,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] :not(pre) > code,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] :not(pre) > code {
+  background-color: var(--cds-inline-code-bg) !important;
+  border: 0.5px solid var(--cds-inline-code-border) !important;
+  color: var(--cds-text-primary);
+  border-radius: 5px;
+  font-size: 0.86em;
+  padding: 1.5px 5.5px;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown blockquote,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content blockquote,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose blockquote,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] blockquote,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] blockquote {
+  border-left: 4px solid var(--cds-border-strong) !important;
+  background: transparent !important;
+  padding: 2px 0 2px 14px;
+  color: var(--cds-text-secondary);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown table,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content table,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose table,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] table,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] table {
+  border-collapse: collapse;
+  border: 1px solid var(--cds-border-default);
+  border-radius: 8px;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown th,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content th,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose th,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] th,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] th {
+  background-color: var(--cds-bg-code);
+  border: 1px solid var(--cds-border-subtle);
+  padding: 6px 10px;
+  color: var(--cds-text-primary);
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown td,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content td,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose td,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] td,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] td {
+  border: 1px solid var(--cds-border-subtle);
+  padding: 6px 10px;
+}

@@ -1,0 +1,259 @@
+/* ==========================================================================
+ * 00-fonts.css — Three-tier Claude Desktop Typography System
+ * Zero commercial font binaries bundled: resolves optional local Anthropic
+ * fonts via local(...) and falls back cleanly to system-native stacks.
+ * Explicit weight/style @font-face rules avoid Windows font-family splitting.
+ * ========================================================================== */
+
+@font-face {
+  font-family: 'Anthropic Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Anthropic Sans'), local('AnthropicSans-Regular'), local('Anthropic Sans Regular');
+}
+
+@font-face {
+  font-family: 'Anthropic Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Anthropic Sans Medium'), local('AnthropicSans-Medium'), local('Anthropic Sans');
+}
+
+@font-face {
+  font-family: 'Anthropic Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Anthropic Sans Semibold'), local('Anthropic Sans SemiBold'), local('AnthropicSans-SemiBold'), local('Anthropic Sans');
+}
+
+@font-face {
+  font-family: 'Anthropic Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Anthropic Sans Bold'), local('AnthropicSans-Bold'), local('Anthropic Sans');
+}
+
+@font-face {
+  font-family: 'Anthropic Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Anthropic Sans Italic'), local('AnthropicSans-Italic');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Anthropic Serif'), local('AnthropicSerif-Regular'), local('Anthropic Serif Regular');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Anthropic Serif Medium'), local('AnthropicSerif-Medium'), local('Anthropic Serif');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Anthropic Serif Semibold'), local('Anthropic Serif SemiBold'), local('AnthropicSerif-SemiBold'), local('Anthropic Serif');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Anthropic Serif Bold'), local('AnthropicSerif-Bold'), local('Anthropic Serif');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Anthropic Serif Italic'), local('AnthropicSerif-Italic');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif';
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Anthropic Serif Medium Italic'), local('AnthropicSerif-MediumItalic'), local('Anthropic Serif Italic');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif';
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Anthropic Serif Bold Italic'), local('AnthropicSerif-BoldItalic'), local('Anthropic Serif Italic');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Anthropic Serif Display'), local('AnthropicSerifDisplay-Regular'), local('Anthropic Serif');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Anthropic Serif Display Medium'), local('AnthropicSerifDisplay-Medium'), local('Anthropic Serif Medium');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local('Anthropic Serif Display Semibold'), local('Anthropic Serif Display SemiBold'), local('AnthropicSerifDisplay-SemiBold'), local('Anthropic Serif Semibold');
+}
+
+@font-face {
+  font-family: 'Anthropic Serif Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Anthropic Serif Display Bold'), local('AnthropicSerifDisplay-Bold'), local('Anthropic Serif Bold');
+}
+
+@font-face {
+  font-family: 'Anthropic Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local('Anthropic Mono'), local('AnthropicMono-Regular'), local('Anthropic Mono Regular');
+}
+
+@font-face {
+  font-family: 'Anthropic Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: local('Anthropic Mono Medium'), local('AnthropicMono-Medium'), local('Anthropic Mono');
+}
+
+@font-face {
+  font-family: 'Anthropic Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: local('Anthropic Mono Bold'), local('AnthropicMono-Bold'), local('Anthropic Mono');
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) {
+  --ag-font-ui: 'Anthropic Sans', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei UI', system-ui, sans-serif;
+  --font-sans: var(--ag-font-ui);
+  --ag-font-serif: 'Anthropic Serif', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', Georgia, serif;
+  --ag-font-serif-display: 'Anthropic Serif Display', 'Anthropic Serif', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', Georgia, serif;
+  --ag-font-mono: 'Anthropic Mono', 'Cascadia Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: var(--ag-font-mono);
+  --editor-font-family: var(--ag-font-mono) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body {
+  font-weight: 400;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) body,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) button,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) input,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) select,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) aside,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) nav,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [role="menu"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [role="listbox"] {
+  font-family: var(--ag-font-ui);
+  font-feature-settings: "dlig" 0, "ss01" 1, "ss02" 1;
+  font-variation-settings: normal !important;
+}
+
+/* Claude Desktop uses UI Sans (--font-user-message: var(--font-ui)) for user messages & composer */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-user-bubble,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="user-message-bubble"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="user-message-content"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-composer textarea,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card textarea,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .surface-composer-card p,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="composer"] textarea,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="chat-input-container"] textarea,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-lexical-editor="true"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-lexical-editor="true"] p,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-lexical-placeholder="true"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [contenteditable="true"].ProseMirror {
+  font-family: var(--ag-font-ui) !important;
+  font-variation-settings: normal !important;
+}
+
+/* Assistant prose ONLY uses Anthropic Serif */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"],
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] p,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] li,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] blockquote {
+  font-family: var(--ag-font-serif) !important;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] p,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] li,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] p,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] li {
+  font-size: 16px;
+  line-height: 1.65;
+  font-weight: 400;
+  font-variation-settings: normal;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content h1,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content h2,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content h3,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-message-content h4,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown h1,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown h2,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown h3,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-markdown h4,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose h1,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose h2,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose h3,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .prose h4,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] h1,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] h2,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] h3,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="planner-response-text"] h4,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] h1,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] h2,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] h3,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="agent-response"] h4 {
+  font-family: var(--ag-font-serif-display) !important;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+}
+
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) code,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) pre,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) kbd,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) samp,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .md-code-surface,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .agy-file-pill,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) [data-testid="file-pill"] {
+  font-family: var(--font-mono) !important;
+}
