@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -120,6 +121,74 @@ function isPidAlive(pid) {
   }
 }
 
+export function createMissingCdpTracker({ requiredStreak = 2 } = {}) {
+  let missingStreak = 0;
+  let lastNotifiedPid = 0;
+
+  return {
+    reset() {
+      missingStreak = 0;
+      lastNotifiedPid = 0;
+    },
+    evaluate({ enabled, targetsCount, hostPid }) {
+      if (!enabled || Number(targetsCount) > 0) {
+        missingStreak = 0;
+        lastNotifiedPid = 0;
+        return { shouldNotify: false };
+      }
+      const pid = Number(hostPid) || 0;
+      if (pid <= 0) {
+        missingStreak = 0;
+        return { shouldNotify: false };
+      }
+      missingStreak += 1;
+      if (missingStreak >= requiredStreak && pid !== lastNotifiedPid) {
+        lastNotifiedPid = pid;
+        return { shouldNotify: true, hostPid: pid };
+      }
+      return { shouldNotify: false };
+    },
+  };
+}
+
+function findRunningAntigravityPid(platform = process.platform) {
+  try {
+    if (platform === 'darwin') {
+      const res = spawnSync('pgrep', ['-f', '/Antigravity\\.app/Contents/MacOS/Antigravity'], { encoding: 'utf8' });
+      if (res.status === 0 && res.stdout) {
+        const pid = Number(res.stdout.trim().split(/\s+/)[0]);
+        return Number.isInteger(pid) && pid > 0 ? pid : 0;
+      }
+    } else if (platform === 'linux') {
+      const res = spawnSync('pgrep', ['-x', 'antigravity'], { encoding: 'utf8' });
+      if (res.status === 0 && res.stdout) {
+        const pid = Number(res.stdout.trim().split(/\s+/)[0]);
+        return Number.isInteger(pid) && pid > 0 ? pid : 0;
+      }
+    }
+  } catch {}
+  return 0;
+}
+
+function sendMissingCdpNotification({ port, platform = process.platform }) {
+  const cdpPort = Number(port) || DEFAULT_CDP_PORT;
+  try {
+    if (platform === 'darwin') {
+      const script = `display notification "Antigravity restarted without CDP port ${cdpPort}. Open Antigravity Claude to restore the theme." with title "Claudify Antigravity"`;
+      spawnSync('osascript', ['-e', script], { encoding: 'utf8' });
+    } else if (platform === 'linux') {
+      spawnSync(
+        'notify-send',
+        [
+          'Claudify Antigravity',
+          `Antigravity restarted without CDP port ${cdpPort}. Reopen with CDP to restore the theme.`,
+        ],
+        { encoding: 'utf8' },
+      );
+    }
+  } catch {}
+}
+
 export async function startDaemon(options = {}) {
   const rootDir = options.rootDir || REPO_ROOT;
   const state = loadState();
@@ -141,6 +210,7 @@ export async function startDaemon(options = {}) {
   writeFileSync(pidPath, String(process.pid), 'utf8');
 
   const bridge = createTokenBridge({ dbPath, cacheMs: 3000 });
+  const missingCdpTracker = createMissingCdpTracker({ requiredStreak: 2 });
   const clients = new Map(); // targetId -> { client, wsUrl }
   let assets = readBundleAssets(rootDir);
   let stopped = false;
@@ -155,6 +225,34 @@ export async function startDaemon(options = {}) {
       targets = await discoverTargets({ host: targetHost, port: targetPort });
     } catch {
       targets = [];
+    }
+
+    if (
+      currentState.enabled &&
+      targets.length === 0 &&
+      options.notifyOnMissingCdp !== false &&
+      process.env.AG_THEME_NO_NOTIFY !== '1'
+    ) {
+      const hostPid = findRunningAntigravityPid();
+      const decision = missingCdpTracker.evaluate({
+        enabled: currentState.enabled,
+        targetsCount: targets.length,
+        hostPid,
+      });
+      if (decision.shouldNotify) {
+        sendMissingCdpNotification({ port: targetPort });
+        if (!options.quiet) {
+          console.log(
+            `[daemon] detected Antigravity (PID ${decision.hostPid}) running without CDP port ${targetPort}; sent user notification`,
+          );
+        }
+      }
+    } else {
+      missingCdpTracker.evaluate({
+        enabled: currentState.enabled,
+        targetsCount: targets.length,
+        hostPid: 0,
+      });
     }
 
     const activeIds = new Set(targets.map((t) => t.id));

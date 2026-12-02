@@ -72,6 +72,10 @@ npm run setup
 | **Windows** | Startup 目录 `AntigravityClaudeThemeDaemon.vbs`（静默无黑框） | 桌面与开始菜单 `Antigravity Claude.lnk`（`launch-antigravity-claude.vbs`） | 右键快捷方式 **固定到任务栏 / 开始菜单** |
 | **Linux** | `~/.config/systemd/user/antigravity-claude-theme.service` | `~/.local/share/applications/antigravity-claude.desktop` | 从应用菜单启动 |
 
+### 提示：Antigravity 自动更新重启后样式消失？
+
+由于本项目**零篡改客户端安装包**，Antigravity 官方内置更新器在自动重启时不会附带 `--remote-debugging-port=9333`。此时后台守护进程会发送一条单次系统提醒（设置环境变量 `AG_THEME_NO_NOTIFY=1` 可关闭）；你只需点击 **Antigravity Claude** 启动器，它会自动检测无 CDP 端口并弹出确认框，一键优雅退出并带调试端口重开以恢复全部主题（绝不强杀进程）。
+
 ---
 
 ## CLI 常用命令

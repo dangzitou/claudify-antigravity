@@ -23,6 +23,44 @@ function escapePsSingleQuote(str) {
   return String(str).replace(/'/g, "''");
 }
 
+function escapeAppleScript(str) {
+  return String(str).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+export function buildDarwinLauncherAppleScript({ port = DEFAULT_CDP_PORT, appPath } = {}) {
+  const cdpPort = Number(port);
+  const openCmdExpr = appPath
+    ? `"open " & (quoted form of "${escapeAppleScript(appPath)}")`
+    : '"open -a \\"Antigravity\\""';
+
+  return [
+    `set cdpPort to ${cdpPort}`,
+    `set openCmd to ${openCmdExpr}`,
+    'set isRunning to do shell script "if pgrep -f \'/Antigravity\\\\.app/Contents/MacOS/Antigravity\' >/dev/null 2>&1; then echo 1; else echo 0; fi"',
+    'if isRunning is "0" then',
+    '  do shell script openCmd & " --args --remote-debugging-port=" & cdpPort & " --remote-allow-origins=*"',
+    'else',
+    '  set hasCdp to do shell script "if nc -z 127.0.0.1 " & cdpPort & " >/dev/null 2>&1; then echo 1; else echo 0; fi"',
+    '  if hasCdp is "1" then',
+    '    do shell script openCmd',
+    '  else',
+    '    set dialogText to "Antigravity is currently running without CDP port " & cdpPort & " (for example after an auto-update restart)." & return & return & "Quit Antigravity gracefully and reopen it with Claude theme enabled?"',
+    '    set choice to display dialog dialogText with title "Antigravity Claude" buttons {"Cancel", "Reopen with Theme"} default button "Reopen with Theme" with icon note',
+    '    if button returned of choice is "Reopen with Theme" then',
+    '      tell application "Antigravity" to quit',
+    '      set exitedCleanly to do shell script "for i in $(seq 1 32); do pgrep -f \'/Antigravity\\\\.app/Contents/MacOS/Antigravity\' >/dev/null 2>&1 || { echo 1; exit 0; }; sleep 0.25; done; echo 0"',
+    '      if exitedCleanly is "1" then',
+    '        do shell script openCmd & " --args --remote-debugging-port=" & cdpPort & " --remote-allow-origins=*"',
+    '      else',
+    '        display dialog "Antigravity is still shutting down (for example due to an unsaved prompt). Finish closing it, then open Antigravity Claude again." with title "Antigravity Claude" buttons {"OK"} default button "OK" with icon caution',
+    '      end if',
+    '    end if',
+    '  end if',
+    'end if',
+    '',
+  ].join('\n');
+}
+
 function resolveWindowsDesktopDir(homeDir, useHostEnv) {
   if (useHostEnv) {
     try {
@@ -123,8 +161,8 @@ function buildDarwinLauncher({ launcherPath, port, appPath, skipServiceControl =
   const targetArg = appPath ? `\\"${appPath}\\"` : '-a \\"Antigravity\\"';
 
   if (!skipServiceControl) {
-    const appleScript = `do shell script "open ${targetArg} --args --remote-debugging-port=${Number(port)} --remote-allow-origins=*"`;
-    const osa = spawnSync('osacompile', ['-o', launcherPath, '-e', appleScript], { encoding: 'utf8' });
+    const appleScript = buildDarwinLauncherAppleScript({ port, appPath });
+    const osa = spawnSync('osacompile', ['-o', launcherPath, '-'], { input: appleScript, encoding: 'utf8' });
     if (osa.status === 0 && existsSync(launcherPath)) {
       if (systemIcon) {
         const resDir = join(launcherPath, 'Contents', 'Resources');
@@ -185,7 +223,8 @@ function buildWindowsStartupVbs({ nodePath, daemonScript }) {
   ].join('\r\n');
 }
 
-function buildWindowsLauncherVbs({ nodePath, daemonScript, port, antigravityExe }) {
+export function buildWindowsLauncherVbs({ nodePath, daemonScript, port, antigravityExe }) {
+  const cdpPort = Number(port);
   const discoveredBlock = antigravityExe
     ? `If FSO.FileExists("${escapeVbs(antigravityExe)}") Then exePath = "${escapeVbs(antigravityExe)}"`
     : 'exePath = ""';
@@ -212,7 +251,47 @@ function buildWindowsLauncherVbs({ nodePath, daemonScript, port, antigravityExe 
     '    exePath = "Antigravity.exe"',
     '  End If',
     'End If',
-    `WshShell.Run """" & exePath & """ --remote-debugging-port=${Number(port)} --remote-allow-origins=*", 1, False`,
+    'isRunning = False',
+    'hasCdp = False',
+    'On Error Resume Next',
+    'Set wmi = GetObject("winmgmts:{impersonationLevel=impersonate}!\\\\.\\root\\cimv2")',
+    'If Err.Number = 0 Then',
+    '  Set procs = wmi.ExecQuery("SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name=\'Antigravity.exe\'")',
+    '  For Each p In procs',
+    '    isRunning = True',
+    `    If InStr(1, LCase(CStr(p.CommandLine & "")), "--remote-debugging-port=${cdpPort}", 1) > 0 Then`,
+    '      hasCdp = True',
+    '    End If',
+    '  Next',
+    'End If',
+    'On Error GoTo 0',
+    'If isRunning And hasCdp Then',
+    '  WshShell.Run """" & exePath & """", 1, False',
+    'ElseIf isRunning Then',
+    `  ans = MsgBox("Antigravity is currently running without CDP port ${cdpPort} (for example after an update restart)." & vbCrLf & vbCrLf & "Close Antigravity gracefully and reopen it with Claude theme enabled?", vbYesNo + vbQuestion, "Antigravity Claude")`,
+    '  If ans = vbYes Then',
+    '    WshShell.Run "taskkill /IM Antigravity.exe", 0, True',
+    '    stillRunning = True',
+    '    For i = 1 To 32',
+    '      WScript.Sleep 250',
+    '      stillRunning = False',
+    '      On Error Resume Next',
+    '      Set checkProcs = wmi.ExecQuery("SELECT ProcessId FROM Win32_Process WHERE Name=\'Antigravity.exe\'")',
+    '      For Each cp In checkProcs',
+    '        stillRunning = True',
+    '      Next',
+    '      On Error GoTo 0',
+    '      If Not stillRunning Then Exit For',
+    '    Next',
+    '    If Not stillRunning Then',
+    `      WshShell.Run """" & exePath & """ --remote-debugging-port=${cdpPort} --remote-allow-origins=*", 1, False`,
+    '    Else',
+    '      MsgBox "Antigravity is still shutting down. Finish closing it, then open Antigravity Claude again.", vbInformation, "Antigravity Claude"',
+    '    End If',
+    '  End If',
+    'Else',
+    `  WshShell.Run """" & exePath & """ --remote-debugging-port=${cdpPort} --remote-allow-origins=*", 1, False`,
+    'End If',
     '',
   ].join('\r\n');
 }

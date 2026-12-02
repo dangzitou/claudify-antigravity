@@ -78,6 +78,10 @@ node src/cli/index.mjs install --port 9333
 | **Windows** | Startup `AntigravityClaudeThemeDaemon.vbs` (hidden window) | Desktop & Start Menu `Antigravity Claude.lnk` (`launch-antigravity-claude.vbs`) | **Pin to Taskbar / Start** |
 | **Linux** | `~/.config/systemd/user/antigravity-claude-theme.service` | `~/.local/share/applications/antigravity-claude.desktop` | Launch from App Menu |
 
+### Note: After Antigravity Auto-Updates
+
+When Antigravity's built-in updater finishes and relaunches the app on its own, it spawns without `--remote-debugging-port=9333` (because `claudify-antigravity` never patches Antigravity's binary). If the theme is enabled, the background daemon sends a single reminder notification, and clicking **Antigravity Claude** prompts to gracefully quit and reopen Antigravity with the theme restored (you can opt out of daemon notifications with `AG_THEME_NO_NOTIFY=1`).
+
 ---
 
 ## CLI Reference

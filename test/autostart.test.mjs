@@ -5,10 +5,13 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import {
+  buildDarwinLauncherAppleScript,
+  buildWindowsLauncherVbs,
   getAutostartStatus,
   installAutostart,
   uninstallAutostart,
 } from '../src/cli/autostart.mjs';
+import { createMissingCdpTracker } from '../src/daemon/daemon.mjs';
 import {
   findAntigravityBinary,
   findChromeBinary,
@@ -136,6 +139,10 @@ test('autostart installs hidden VBS daemon + silent launcher and uninstalls clea
     assert.match(launcherVbs, /--remote-debugging-port=9333/);
     assert.match(launcherVbs, /--remote-allow-origins=\*/);
     assert.match(launcherVbs, /Antigravity\.exe/);
+    assert.match(launcherVbs, /Win32_Process/);
+    assert.match(launcherVbs, /MsgBox/);
+    assert.match(launcherVbs, /taskkill \/IM Antigravity\.exe/);
+    assert.doesNotMatch(launcherVbs, /\/F\b/i);
     assert.doesNotMatch(launcherVbs, /start "" node/);
 
     const st = getAutostartStatus({ homeDir: home, platform: 'win32' });
@@ -176,4 +183,53 @@ test('autostart installs and uninstalls cleanly on linux in isolated home', () =
   } finally {
     rmSync(home, { recursive: true, force: true });
   }
+});
+
+test('smart launcher generators use graceful quit prompts without force-kill', () => {
+  const appleScript = buildDarwinLauncherAppleScript({
+    port: 9333,
+    appPath: '/Applications/Antigravity.app',
+  });
+  assert.match(appleScript, /nc -z 127\.0\.0\.1/);
+  assert.match(appleScript, /Reopen with Theme/);
+  assert.match(appleScript, /tell application "Antigravity" to quit/);
+  assert.doesNotMatch(appleScript, /kill\s+-9/i);
+
+  const vbs = buildWindowsLauncherVbs({
+    nodePath: 'C:\\Program Files\\nodejs\\node.exe',
+    daemonScript: 'C:\\claudify\\daemon.mjs',
+    port: 9333,
+    antigravityExe: 'C:\\Programs\\Antigravity\\Antigravity.exe',
+  });
+  assert.match(vbs, /Win32_Process/);
+  assert.match(vbs, /--remote-debugging-port=9333/);
+  assert.match(vbs, /MsgBox\(/);
+  assert.match(vbs, /taskkill \/IM Antigravity\.exe/);
+  assert.doesNotMatch(vbs, /\/F\b/i);
+});
+
+test('createMissingCdpTracker notifies once per PID after 2 consecutive misses and resets cleanly', () => {
+  const tracker = createMissingCdpTracker({ requiredStreak: 2 });
+
+  // Disabled theme or active CDP target never notifies
+  assert.deepEqual(tracker.evaluate({ enabled: false, targetsCount: 0, hostPid: 123 }), { shouldNotify: false });
+  assert.deepEqual(tracker.evaluate({ enabled: true, targetsCount: 1, hostPid: 123 }), { shouldNotify: false });
+
+  // 1st miss -> waits for confirmation poll
+  assert.deepEqual(tracker.evaluate({ enabled: true, targetsCount: 0, hostPid: 500 }), { shouldNotify: false });
+  // 2nd consecutive miss -> notify once for PID 500
+  assert.deepEqual(tracker.evaluate({ enabled: true, targetsCount: 0, hostPid: 500 }), {
+    shouldNotify: true,
+    hostPid: 500,
+  });
+  // 3rd+ miss for same PID -> do not spam
+  assert.deepEqual(tracker.evaluate({ enabled: true, targetsCount: 0, hostPid: 500 }), { shouldNotify: false });
+
+  // CDP reconnect resets state; later restart with new PID notifies again after 2 misses
+  assert.deepEqual(tracker.evaluate({ enabled: true, targetsCount: 1, hostPid: 500 }), { shouldNotify: false });
+  assert.deepEqual(tracker.evaluate({ enabled: true, targetsCount: 0, hostPid: 900 }), { shouldNotify: false });
+  assert.deepEqual(tracker.evaluate({ enabled: true, targetsCount: 0, hostPid: 900 }), {
+    shouldNotify: true,
+    hostPid: 900,
+  });
 });
