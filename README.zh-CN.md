@@ -11,6 +11,18 @@
 
 ---
 
+## 效果预览
+
+**新会话首页 —— Claude 风格时段问候、480px Token 仪表盘 & Clawd 像素螃蟹挂件**
+
+![新会话首页预览](docs/screenshots/home-preview.jpg)
+
+**对话界面 —— Anthropic Serif 排版正文、等宽代码胶囊 & 360px 上下文/官方额度浮层**
+
+![对话界面与额度胶囊预览](docs/screenshots/chat-popover-preview.jpg)
+
+---
+
 ## 核心特性与安全边界
 
 - **零二进制 / ASAR 篡改**：仅通过 Electron / Chromium CDP（默认 `127.0.0.1:9333`）实时注入 CSS 与运行时 UI，**绝不修改 Antigravity 安装目录中的二进制、`app.asar`、数字签名或源码文件**，完全兼容官方自动更新。

@@ -11,6 +11,18 @@
 
 ---
 
+## Preview
+
+**New Conversation Home — Personalized Claude-style Greeting, 480px Token Dashboard & Clawd Mascot**
+
+![New Conversation Home Preview](docs/screenshots/home-preview.jpg)
+
+**Active Chat — Editorial Serif Prose, Inline Code Pills & 360px Context / Quota Popover**
+
+![Active Chat and Usage Popover Preview](docs/screenshots/chat-popover-preview.jpg)
+
+---
+
 ## Highlights
 
 - **Zero Binary / ASAR Tampering**: Injects CSS and runtime UI exclusively over Electron / Chromium CDP (`127.0.0.1:9333`). Official Antigravity binaries, `app.asar`, signatures, and auto-updates remain completely untouched.
