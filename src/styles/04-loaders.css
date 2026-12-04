@@ -90,14 +90,17 @@ html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-tex
   animation: ag-cds-shimmer-shine 3000ms linear infinite !important;
 }
 
-/* Neutralize Antigravity's native 300% reverse-translate wrappers so first char is never clipped */
-html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] > .shimmer-text-mask,
-html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] > .shimmer-text-mask > .shimmer-text-content {
+/* Neutralize Antigravity's native shimmer mask/track/content wrappers (2-layer and 3-layer DOM) so background-clip:text paints cleanly and leading text is never clipped or invisible */
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] .shimmer-text-mask,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] .shimmer-text-track,
+html:not([data-ag-disabled]):not([data-ag-preset="native"]) .animate-shimmer-text[data-ag-wait-target="1"] .shimmer-text-content {
   display: contents !important;
   width: auto !important;
   max-width: none !important;
+  overflow: visible !important;
   animation: none !important;
   transform: none !important;
+  will-change: auto !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }

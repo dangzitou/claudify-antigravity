@@ -203,6 +203,11 @@ async function main() {
         var dot = overlay ? (overlay.querySelector('.ag-wait-lane.is-active .ag-wait-dot') || overlay.querySelector('.ag-wait-dot')) : null;
         var dotStyle = dot ? getComputedStyle(dot) : null;
         var mask = activeEl.querySelector('.shimmer-text-mask');
+        var track = activeEl.querySelector('.shimmer-text-track');
+        var content = activeEl.querySelector('.shimmer-text-content');
+        var maskCs = mask ? getComputedStyle(mask) : null;
+        var trackCs = track ? getComputedStyle(track) : null;
+        var contentCs = content ? getComputedStyle(content) : null;
         var tw = document.createTreeWalker(activeEl, NodeFilter.SHOW_TEXT);
         var firstText = null;
         while (tw.nextNode()) {
@@ -221,7 +226,15 @@ async function main() {
           activeBgSize: activeStyle.backgroundSize,
           activeBgClip: activeStyle.webkitBackgroundClip || activeStyle.backgroundClip,
           activeOverflow: activeStyle.overflowX,
-          maskDisplay: mask ? getComputedStyle(mask).display : null,
+          maskDisplay: maskCs ? maskCs.display : null,
+          maskTransform: maskCs ? maskCs.transform : null,
+          maskWillChange: maskCs ? maskCs.willChange : null,
+          trackDisplay: trackCs ? trackCs.display : null,
+          trackTransform: trackCs ? trackCs.transform : null,
+          trackWillChange: trackCs ? trackCs.willChange : null,
+          contentDisplay: contentCs ? contentCs.display : null,
+          contentTransform: contentCs ? contentCs.transform : null,
+          contentWillChange: contentCs ? contentCs.willChange : null,
           overlayRight: overlayRight,
           textLeft: textLeft,
           dotTextGapPx: textLeft - overlayRight,
@@ -251,6 +264,14 @@ async function main() {
       assert.equal(r.activeBgClip, 'text');
       assert.equal(r.activeOverflow, 'hidden');
       assert.equal(r.maskDisplay, 'contents');
+      assert.equal(r.maskTransform, 'none');
+      assert.equal(r.maskWillChange, 'auto');
+      assert.equal(r.trackDisplay, 'contents');
+      assert.equal(r.trackTransform, 'none');
+      assert.equal(r.trackWillChange, 'auto');
+      assert.equal(r.contentDisplay, 'contents');
+      assert.equal(r.contentTransform, 'none');
+      assert.equal(r.contentWillChange, 'auto');
       assert.ok(r.dotTextGapPx >= 5, `Dots collide with text: gap=${r.dotTextGapPx}px`);
       assert.equal(r.iconSibTargeted, null);
       assert.equal(r.nowDoingTargeted, null);

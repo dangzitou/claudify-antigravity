@@ -1,10 +1,10 @@
 {
   "name": "claudify-antigravity",
   "version": "1.0.0",
-  "builtAt": "2026-12-01T17:36:58.402Z",
-  "cssBytes": 107989,
+  "builtAt": "2026-12-04T01:33:13.100Z",
+  "cssBytes": 108241,
   "jsBytes": 130081,
-  "cssSha256": "f9e70e92bbc8d8ecd417c009c7cf644fd58426d3330dc942a9ff9a9a346a3ef3",
+  "cssSha256": "7dabd7df8b3b5461a5755086c791d1fc61ca3b529782f07908875aacb3fa9248",
   "jsSha256": "a0a90fd722bb37d0e3027ef4ae715a8ce59c77e04345078c619bf0b894788d5e",
   "styleModules": [
     "00-fonts.css",
