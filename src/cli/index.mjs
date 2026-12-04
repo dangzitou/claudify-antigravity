@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, unlinkSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
@@ -68,6 +68,41 @@ function getDaemonPid() {
   if (!existsSync(p)) return 0;
   const pid = Number(readFileSync(p, 'utf8').trim());
   return isPidAlive(pid) ? pid : 0;
+}
+
+export function resolveUpdateState(currentState, flags = {}) {
+  const allowed = new Set(['auto', 'absolutely', 'claude-warm', 'native']);
+  const base = currentState && typeof currentState === 'object' ? currentState : {};
+  const rawPreset =
+    flags.preset !== undefined && flags.preset !== true
+      ? String(flags.preset).trim()
+      : String(base.preset || 'auto').trim();
+  const preset = rawPreset || 'auto';
+  if (!allowed.has(preset)) {
+    throw new Error(`Invalid preset "${preset}". Choose one of: auto | absolutely | claude-warm | native`);
+  }
+  const rawPort = flags.port !== undefined && flags.port !== true ? flags.port : base.port;
+  const port = Number(rawPort || DEFAULT_CDP_PORT);
+  const rawHost = flags.host !== undefined && flags.host !== true ? flags.host : base.host;
+  const host = String(rawHost || '127.0.0.1');
+  const enabled = base.enabled !== false;
+  return { enabled, preset, host, port };
+}
+
+async function stopDaemonAndWait(timeoutMs = 2000) {
+  const pid = getDaemonPid();
+  if (pid <= 0) return false;
+  try {
+    process.kill(pid, 'SIGTERM');
+  } catch {
+    return false;
+  }
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (!isPidAlive(pid)) return true;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return !isPidAlive(pid);
 }
 
 function printCdpHint(port) {
@@ -210,6 +245,114 @@ async function cmdInstall(flags) {
       printCdpHint(port);
     }
   }
+}
+
+async function cmdUpdate(flags) {
+  let pulledCommits = false;
+  let beforeSha = '';
+  let afterSha = '';
+
+  if (!flags['no-pull'] && existsSync(join(REPO_ROOT, '.git'))) {
+    const revBefore = spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' });
+    beforeSha = revBefore.status === 0 ? revBefore.stdout.trim() : '';
+
+    const pull = spawnSync('git', ['-C', REPO_ROOT, 'pull', '--ff-only'], { encoding: 'utf8' });
+    if (pull.stdout) process.stdout.write(pull.stdout);
+    if (pull.stderr) process.stderr.write(pull.stderr);
+    if (pull.status !== 0) {
+      console.error('\nFailed to pull updates cleanly. Commit or stash local changes, or run "npm run update -- --no-pull".');
+      process.exit(1);
+    }
+
+    const revAfter = spawnSync('git', ['-C', REPO_ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' });
+    afterSha = revAfter.status === 0 ? revAfter.stdout.trim() : '';
+    if (beforeSha && afterSha && beforeSha !== afterSha) {
+      pulledCommits = true;
+      if (!flags['post-pull']) {
+        console.log(`Updated repository ${beforeSha} -> ${afterSha}; reloading with updated scripts...`);
+        const forwarded = process.argv
+          .slice(2)
+          .filter((arg) => arg !== 'update' && arg !== '--no-pull' && arg !== '--post-pull');
+        const reexec = spawnSync(
+          process.execPath,
+          [join(REPO_ROOT, 'src', 'cli', 'index.mjs'), 'update', '--no-pull', '--post-pull', ...forwarded],
+          { stdio: 'inherit' },
+        );
+        process.exit(reexec.status ?? 0);
+      }
+    }
+  }
+
+  const current = loadState();
+  let nextCfg;
+  try {
+    nextCfg = resolveUpdateState(current, flags);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+
+  const opts = resolveAutostartOpts(flags);
+  const autostartBefore = getAutostartStatus(opts);
+  const hadDaemonBefore = getDaemonPid() > 0;
+
+  const manifest = build(REPO_ROOT);
+  const state = saveState(nextCfg);
+
+  let autostartRes = null;
+  let daemonReloaded = false;
+  if (!flags['no-autostart'] && (autostartBefore.serviceInstalled || autostartBefore.launcherInstalled || flags.autostart)) {
+    if (hadDaemonBefore && process.platform !== 'darwin') {
+      await stopDaemonAndWait();
+    }
+    autostartRes = installAutostart({
+      ...opts,
+      repoRoot: REPO_ROOT,
+      port: state.port,
+      stateDir: getStateDir(),
+      createLauncher: !flags['no-launcher'],
+    });
+    daemonReloaded = Boolean(autostartRes.serviceLoaded);
+  } else if (hadDaemonBefore) {
+    await stopDaemonAndWait();
+    const child = spawn(
+      process.execPath,
+      [join(REPO_ROOT, 'src', 'daemon', 'daemon.mjs')],
+      { detached: true, stdio: 'ignore', windowsHide: true },
+    );
+    child.unref();
+    daemonReloaded = true;
+  }
+
+  let syncRes = { targets: 0, injected: 0 };
+  if (state.enabled) {
+    try {
+      syncRes = await syncAllTargetsOnce({ host: state.host, port: state.port, state, dbPath: flags.db });
+    } catch {
+      syncRes = { targets: 0, injected: 0 };
+    }
+  }
+
+  console.log(JSON.stringify({
+    ok: true,
+    updated: true,
+    pulledCommits,
+    ...(afterSha ? { head: afterSha } : {}),
+    preservedState: {
+      enabled: state.enabled,
+      preset: state.preset,
+      host: state.host,
+      port: state.port,
+    },
+    manifest: {
+      cssBytes: manifest.cssBytes,
+      jsBytes: manifest.jsBytes,
+    },
+    autostartRefreshed: Boolean(autostartRes),
+    daemonReloaded,
+    ...(autostartRes?.launcherPath ? { launcherPath: autostartRes.launcherPath } : {}),
+    ...syncRes,
+  }, null, 2));
 }
 
 async function cmdEnable(flags) {
@@ -480,14 +623,16 @@ async function cmdUninstall(flags) {
 }
 
 function printHelp() {
-  console.log(`antigravity-claude-theme CLI (zero tampering, CDP runtime injection)
+  console.log(`claudify-antigravity CLI (zero tampering, CDP runtime injection)
 
 Usage:
-  ag-claude-theme <command> [options]
+  claudify-antigravity <command> [options]
 
 Commands:
   install [--port 9333] [--preset auto] [--no-autostart] [--no-launcher]
                                           Build assets, set up autostart + launcher, inject if CDP open
+  update [--no-pull] [--port 9333] [--preset <name>]
+                                          Pull latest updates, preserve settings, reload daemon/launcher & hot-inject
   autostart <install|uninstall|status>    Manage login autostart daemon & CDP launcher
   enable                                  Enable theme and inject into live targets
   disable                                 Disable theme and restore native appearance
@@ -506,6 +651,9 @@ async function main() {
   switch (cmd) {
     case 'install':
       await cmdInstall(flags);
+      break;
+    case 'update':
+      await cmdUpdate(flags);
       break;
     case 'autostart':
       await cmdAutostart(pos[1], flags);

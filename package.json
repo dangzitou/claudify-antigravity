@@ -23,6 +23,7 @@
   },
   "scripts": {
     "setup": "node src/cli/index.mjs install",
+    "update": "node src/cli/index.mjs update",
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
     "verify": "node src/cli/index.mjs verify",

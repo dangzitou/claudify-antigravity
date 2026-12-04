@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { REPO_ROOT } from '../../scripts/build.mjs';
@@ -320,6 +320,26 @@ function runLaunchctl(args) {
   return spawnSync('launchctl', args, { encoding: 'utf8' });
 }
 
+function stopExistingDaemonPid(stateDir) {
+  const pidPath = join(stateDir, 'daemon.pid');
+  if (!existsSync(pidPath)) return;
+  try {
+    const pid = Number(readFileSync(pidPath, 'utf8').trim());
+    if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid) return;
+    process.kill(pid, 0);
+    process.kill(pid, 'SIGTERM');
+    const wake = new Int32Array(new SharedArrayBuffer(4));
+    for (let i = 0; i < 12; i++) {
+      Atomics.wait(wake, 0, 0, 100);
+      try {
+        process.kill(pid, 0);
+      } catch {
+        break;
+      }
+    }
+  } catch {}
+}
+
 export function installAutostart({
   homeDir = homedir(),
   repoRoot = REPO_ROOT,
@@ -367,6 +387,7 @@ export function installAutostart({
     writeFileSync(paths.servicePath, vbs, 'utf8');
 
     if (!skipServiceControl) {
+      stopExistingDaemonPid(effectiveStateDir);
       try {
         const child = spawn(nodePath, [daemonScript], {
           detached: true,
@@ -429,9 +450,13 @@ WantedBy=default.target
 
     if (!skipServiceControl) {
       spawnSync('systemctl', ['--user', 'daemon-reload'], { encoding: 'utf8' });
-      const res = spawnSync('systemctl', ['--user', 'enable', '--now', 'antigravity-claude-theme.service'], {
+      const enableRes = spawnSync('systemctl', ['--user', 'enable', '--now', 'antigravity-claude-theme.service'], {
         encoding: 'utf8',
       });
+      const restartRes = spawnSync('systemctl', ['--user', 'restart', 'antigravity-claude-theme.service'], {
+        encoding: 'utf8',
+      });
+      const res = restartRes.status === 0 ? restartRes : enableRes;
       if (res.status === 0) {
         serviceLoaded = true;
       } else {

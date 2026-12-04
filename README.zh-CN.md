@@ -76,12 +76,23 @@ npm run setup
 
 由于本项目**零篡改客户端安装包**，Antigravity 官方内置更新器在自动重启时不会附带 `--remote-debugging-port=9333`。此时后台守护进程会发送一条单次系统提醒（设置环境变量 `AG_THEME_NO_NOTIFY=1` 可关闭）；你只需点击 **Antigravity Claude** 启动器，它会自动检测无 CDP 端口并弹出确认框，一键优雅退出并带调试端口重开以恢复全部主题（绝不强杀进程）。
 
+### 如何更新插件本身
+
+在本地仓库目录执行一键更新命令：
+
+```bash
+npm run update
+```
+
+该命令会自动完成：`git pull --ff-only` 拉取最新源码、保留你当前自定义的 `preset` 与 `--port` 配置、重新构建 `dist/`、跨平台（macOS / Windows / Linux）平滑重启后台守护进程与刷新启动器，并立即热注入正在运行的 Antigravity（无需重启宿主；若已手动拉取代码，可追加 `-- --no-pull`）。
+
 ---
 
 ## CLI 常用命令
 
 ```bash
 node src/cli/index.mjs status                 # 查看当前主题模式、守护进程、自启状态与活跃 CDP 目标
+npm run update                                # 一键拉取更新、保留配置、平滑重启守护进程并热注入
 node src/cli/index.mjs preset absolutely      # 强制浅色 V2
 node src/cli/index.mjs preset claude-warm     # 强制深色 V2
 node src/cli/index.mjs preset auto            # 跟随 Antigravity 亮/暗外观自动切换

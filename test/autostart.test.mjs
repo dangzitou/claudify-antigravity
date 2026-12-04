@@ -11,6 +11,7 @@ import {
   installAutostart,
   uninstallAutostart,
 } from '../src/cli/autostart.mjs';
+import { resolveUpdateState } from '../src/cli/index.mjs';
 import { createMissingCdpTracker } from '../src/daemon/daemon.mjs';
 import {
   findAntigravityBinary,
@@ -232,4 +233,32 @@ test('createMissingCdpTracker notifies once per PID after 2 consecutive misses a
     shouldNotify: true,
     hostPid: 900,
   });
+});
+
+test('resolveUpdateState preserves custom settings and validates explicit overrides', () => {
+  const preserved = resolveUpdateState({
+    enabled: false,
+    preset: 'claude-warm',
+    host: '127.0.0.1',
+    port: 9444,
+  });
+  assert.deepEqual(preserved, {
+    enabled: false,
+    preset: 'claude-warm',
+    host: '127.0.0.1',
+    port: 9444,
+  });
+
+  const overridden = resolveUpdateState(
+    { enabled: true, preset: 'claude-warm', host: '127.0.0.1', port: 9444 },
+    { preset: 'absolutely', port: '9333' },
+  );
+  assert.deepEqual(overridden, {
+    enabled: true,
+    preset: 'absolutely',
+    host: '127.0.0.1',
+    port: 9333,
+  });
+
+  assert.throws(() => resolveUpdateState({}, { preset: 'invalid-theme' }), /Invalid preset/);
 });

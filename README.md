@@ -82,12 +82,23 @@ node src/cli/index.mjs install --port 9333
 
 When Antigravity's built-in updater finishes and relaunches the app on its own, it spawns without `--remote-debugging-port=9333` (because `claudify-antigravity` never patches Antigravity's binary). If the theme is enabled, the background daemon sends a single reminder notification, and clicking **Antigravity Claude** prompts to gracefully quit and reopen Antigravity with the theme restored (you can opt out of daemon notifications with `AG_THEME_NO_NOTIFY=1`).
 
+### Updating `claudify-antigravity`
+
+Run inside your cloned repository:
+
+```bash
+npm run update
+```
+
+This runs `git pull --ff-only`, preserves your active `preset` and `--port`, rebuilds `dist/`, refreshes your launcher and background daemon cleanly across macOS/Windows/Linux, and hot-injects the updated theme into any open Antigravity window without restarting Antigravity (use `npm run update -- --no-pull` if you already pulled manually).
+
 ---
 
 ## CLI Reference
 
 ```bash
 node src/cli/index.mjs status                 # Inspect active preset, daemon PID, autostart, and live CDP targets
+npm run update                                # Pull updates, preserve settings, reload daemon/launcher & hot-inject
 node src/cli/index.mjs preset absolutely      # Force Light V2 theme
 node src/cli/index.mjs preset claude-warm     # Force Dark V2 theme
 node src/cli/index.mjs preset auto            # Follow Antigravity's light/dark mode automatically
